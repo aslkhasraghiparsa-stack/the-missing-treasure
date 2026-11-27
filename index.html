@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Missing Treasure</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ font-family:Arial,sans-serif;
+ color:#fff;
+ background:linear-gradient(145deg,#071d2b,#123d43,#092b35);
+}
+header{text-align:center;padding:25px 12px 10px}
+.logo{font-size:42px}
+h1{color:#f8cc66;font-size:clamp(27px,7vw,42px);margin:8px 0}
+.subtitle{color:#b8d5d0;font-size:14px}
+.container{max-width:650px;margin:15px auto;padding:15px}
+.panel{
+ background:#ffffff12;border:1px solid #ffffff25;
+ border-radius:20px;padding:22px;margin-bottom:17px;
+ box-shadow:0 10px 30px #0003;
+}
+input{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #b7c8c4;font-size:16px;margin:12px 0;
+}
+button{
+ border:0;border-radius:11px;padding:13px 18px;
+ font-size:15px;font-weight:bold;cursor:pointer;
+ background:#f2c45e;color:#24302a;
+}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:hover:not(:disabled){filter:brightness(1.1)}
+.primary{width:100%;margin-top:10px}
+.secondary{background:#d8e6df}
+.hidden{display:none!important}
+.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#f7d98c;font-weight:bold}
+.progress{height:9px;background:#ffffff25;border-radius:20px;margin:14px 0;overflow:hidden}
+.bar{height:100%;width:0;background:#f5c85c;transition:.3s}
+.stage-list{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:17px 0}
+.stage{
+ text-align:center;padding:12px 2px;border-radius:12px;
+ background:#ffffff12;border:1px solid #ffffff25;font-size:12px
+}
+.stage.active{border:2px solid #f5c85c;background:#f5c85c20}
+.stage.done{background:#246a51}
+.question{font-size:21px;line-height:1.5;margin:20px 0}
+.answers{display:grid;gap:10px}
+.answer{
+ width:100%;text-align:left;background:#ffffff15;
+ color:white;border:1px solid #ffffff35;
+}
+.answer.correct{background:#24754f;border-color:#5de2a1}
+.answer.wrong{background:#8d3939;border-color:#ff9999}
+.feedback{min-height:28px;margin:15px 0;font-weight:bold}
+.small{font-size:13px;color:#bdd0ca;line-height:1.7}
+.center{text-align:center}
+.treasure{font-size:75px;margin:15px}
+footer{text-align:center;padding:15px;color:#a9c2bb;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">🗺️ 🏴‍☠️</div>
+ <h1>THE MISSING TREASURE</h1>
+ <div class="subtitle">An English Adventure Game | Grade 9</div>
+</header>
+
+<main class="container">
+<section id="welcome" class="panel center">
+ <div class="treasure">🧭</div>
+ <h2>Welcome, Explorer!</h2>
+ <p class="small">A mysterious treasure is hidden on a secret island.</p>
+ <p class="small">Solve English challenges, unlock five stages and find the missing treasure!</p>
+ <label for="player">Enter your name:</label>
+ <input id="player" maxlength="24" placeholder="Your name..." autocomplete="off">
+ <button class="primary" onclick="startGame()">START ADVENTURE 🚀</button>
+ <p class="small">5 stages · 15 questions · 1 hidden treasure</p>
+</section>
+
+<section id="game" class="hidden">
+ <div class="panel">
+  <div class="stats">
+   <span id="playerLabel">Explorer</span>
+   <span>⭐ Score: <b id="score">0</b></span>
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="stage-list" id="stages"></div>
+ </div>
+ <div class="panel">
+  <div class="stats">
+   <span id="stageName">Stage 1</span>
+   <span id="questionCount">Question 1/3</span>
+  </div>
+  <h2 id="stageTitle">Vocabulary Challenge</h2>
+  <p class="small" id="instruction">Choose the correct answer.</p>
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div class="feedback" id="feedback"></div>
+  <button id="next" class="primary hidden" onclick="nextQuestion()">NEXT ➜</button>
+ </div>
+</section>
+
+<section id="finish" class="panel center hidden">
+ <div class="treasure">🏆💎</div>
+ <h2>YOU FOUND THE TREASURE!</h2>
+ <p id="finalMessage"></p>
+ <h2 style="color:#f8cc66" id="finalScore"></h2>
+ <p class="small">Congratulations, Explorer!</p>
+ <button class="primary" onclick="location.reload()">PLAY AGAIN ↻</button>
+</section>
+</main>
+
+<footer>THE MISSING TREASURE · Created by Parsa Asl Khasraghi</footer>
+
+<script>
+const stages=[
+{
+ title:"Vocabulary Challenge",icon:"📚",
+ questions:[
+  ["What is the opposite of 'difficult'?",["Easy","Expensive","Dangerous","Beautiful"],0],
+  ["What does 'patient' mean?",["Angry","Able to wait calmly","Very fast","Hungry"],1],
+  ["Choose the correct word: I usually ___ breakfast at 7.",["do","make","have","take"],2]
+ ]
+},
+{
+ title:"Grammar Puzzle",icon:"🧩",
+ questions:[
+  ["She ___ to school every day.",["go","goes","going","gone"],1],
+  ["They ___ watching TV now.",["is","am","are","be"],2],
+  ["I ___ my homework yesterday.",["do","does","did","doing"],2]
+ ]
+},
+{
+ title:"Sentence Builder",icon:"✍️",
+ questions:[
+  ["Choose the correct sentence.",["He play football.","He plays football.","He playing football.","He are play football."],1],
+  ["Which sentence is a question?",["I am happy.","She is a student.","Are you ready?","They are here."],2],
+  ["Complete: There ___ two books on the table.",["is","are","am","be"],1]
+ ]
+},
+{
+ title:"English Riddles",icon:"🔍",
+ questions:[
+  ["I have hands but cannot clap. What am I?",["A robot","A clock","A bird","A tree"],1],
+  ["I am full of keys but open no doors. What am I?",["A piano","A bag","A map","A box"],0],
+  ["What has a face and two hands but no arms?",["A person","A clock","A doll","A cat"],1]
+ ]
+},
+{
+ title:"The Final Treasure",icon:"💎",
+ questions:[
+  ["Choose the correct past form of 'see'.",["Seed","Saw","Seen","Seeing"],1],
+  ["What is the plural of 'child'?",["Childs","Childes","Children","Childrens"],2],
+  ["Complete: If you study, you ___ learn.",["will","are","was","did"],0]
+ ]
+}
+];
+
+let player="",score=0,stageIndex=0,questionIndex=0,answered=false;
+
+function startGame(){
+ const name=document.getElementById("player").value.trim();
+ if(!name){alert("Please enter your name!");return;}
+ player=name;
+ document.getElementById("playerLabel").textContent="🧭 "+player;
+ document.getElementById("welcome").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ render();
+}
+
+function renderStages(){
+ document.getElementById("stages").innerHTML=stages.map((s,i)=>
+ `<div class="stage ${i===stageIndex?"active":""} ${i<stageIndex?"done":""}">
+ ${i<stageIndex?"🔓":i===stageIndex?"📍":"🔒"}<br>Stage ${i+1}
+ </div>`).join("");
+}
+
+function render(){
+ answered=false;
+ const stage=stages[stageIndex];
+ const q=stage.questions[questionIndex];
+ document.getElementById("stageName").textContent="Stage "+(stageIndex+1)+" / 5";
+ document.getElementById("stageTitle").textContent=stage.icon+" "+stage.title;
+ document.getElementById("questionCount").textContent="Question "+(questionIndex+1)+" / 3";
+ document.getElementById("question").textContent=q[0];
+ document.getElementById("instruction").textContent="Choose the correct answer:";
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").classList.add("hidden");
+ document.getElementById("answers").innerHTML=q[1].map((a,i)=>
+ `<button class="answer" onclick="checkAnswer(${i})">${String.fromCharCode(65+i)}. ${a}</button>`
+ ).join("");
+ document.getElementById("score").textContent=score;
+ document.getElementById("bar").style.width=((stageIndex*3+questionIndex)/15*100)+"%";
+ renderStages();
+}
+
+function checkAnswer(choice){
+ if(answered)return;
+ answered=true;
+ const q=stages[stageIndex].questions[questionIndex];
+ const buttons=document.querySelectorAll(".answer");
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+  if(i===q[2])b.classList.add("correct");
+  else if(i===choice)b.classList.add("wrong");
+ });
+ const feedback=document.getElementById("feedback");
+ if(choice===q[2]){
+  score+=10;
+  feedback.textContent="✅ Correct! +10 points";
+  feedback.style.color="#75edac";
+ }else{
+  feedback.textContent="❌ Not quite! The correct answer is "+q[1][q[2]]+".";
+  feedback.style.color="#ffaaaa";
+ }
+ document.getElementById("score").textContent=score;
+ document.getElementById("next").classList.remove("hidden");
+ document.getElementById("next").textContent=
+ questionIndex===2?(stageIndex===4?"OPEN THE TREASURE 💎":"UNLOCK NEXT STAGE 🔓"):"NEXT QUESTION ➜";
+}
+
+function nextQuestion(){
+ if(!answered)return;
+ questionIndex++;
+ if(questionIndex>=3){
+  questionIndex=0;
+  stageIndex++;
+  if(stageIndex>=5){finish();return;}
+ }
+ render();
+}
+
+function finish(){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("finish").classList.remove("hidden");
+ document.getElementById("finalMessage").textContent=
+ "Well done, "+player+"! You completed all five stages.";
+ document.getElementById("finalScore").textContent=score+" / 150 POINTS";
+ document.getElementById("bar").style.width="100%";
+}
+</script>
+</body>
+</html>
